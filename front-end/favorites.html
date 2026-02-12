@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { background-color: beige; padding: 20px; }
+
+        .recipe-card {
+            background-color: wheat;
+            border: 1px solid white;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            padding: 10px;
+            box-shadow: 0 2px 5px black;
+        }
+
+        .recipe-card h3 { margin: 0 0 10px 0; }
+
+        .recipe-card a { 
+            margin-right: 10px; 
+            text-decoration: none; 
+            color: green; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+    </style>
+</head>
+<body>
+    <h2>Your Favorite Recipes</h2>
+    <div id="favorites-list"></div>
+
+    <script>
+   
+        const favoritesList = document.getElementById("favorites-list");
+        const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+        if(favorites.length === 0){
+            favoritesList.innerHTML = "<p>No favorite recipes yet.</p>";
+        }
+
+        favorites.forEach(recipe => {
+            const card = document.createElement("article");
+            card.className = "recipe-card";
+            card.innerHTML = `
+                <h3>${recipe.name}</h3>
+                <a class="view-details">View Details</a>
+            `;
+            favoritesList.appendChild(card);
+
+            card.querySelector(".view-details").addEventListener("click", () => {
+                localStorage.setItem("recipeId", recipe.id); 
+                window.location.href = "recipe-details.html";
+            });
+        });
+    </script>
+</body>
+</html>

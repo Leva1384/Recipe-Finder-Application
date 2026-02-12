@@ -1,0 +1,154 @@
+<html>
+
+<head>
+    <style>
+        
+body {
+    
+    margin: 0;
+    padding: 0;
+    background-color: beige;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+   
+}
+
+
+header {
+    background-color: green;
+    color: white;
+    width: 100%;
+    padding: 20px;
+    text-align: center;
+}
+
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    
+    margin: 30px auto;
+    padding: 20px;
+    background-color: white;
+    border-radius: 8px;
+   
+}
+
+
+.add-recipe-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.add-recipe-form label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.add-recipe-form input,
+.add-recipe-form textarea,
+.add-recipe-form button {
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid white;
+    border-radius: 4px;
+    
+}
+
+
+.add-recipe-form button {
+    background-color: green;
+    color: white;
+    border: none;
+   
+    font-size: 16px;
+    font-weight: bold;
+   
+}
+
+
+        
+
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Add a New Recipe</h1>
+    </header>
+    <main class="form-container">
+        <form id="add-recipe-form" class="add-recipe-form">
+           
+                <label>Name:</label>
+                <input type="text" id="name-input" required>
+           
+           
+                <label>Ingredients (comma-separated):</label>
+
+                <textarea id="ingredients-input" name="ingredients-input" required></textarea>
+           
+          
+                <label>Preparation Steps:</label>
+                <textarea id="instruction-input" name="instruction-input" required></textarea>
+           
+           
+                <label>Cooking Time:</label>
+                <input type="time" id="time-input" name="time-input" required>
+           
+            <button type="submit">Add Recipe</button>
+        </form>
+        <div id="feedback" style="margin-top: 20px; color: red;"></div>
+
+    </main>
+    <script>
+       
+        document.getElementById('add-recipe-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const feedbackDiv = document.getElementById('feedback');
+    feedbackDiv.textContent = '';
+    try {
+        const recipeData = {
+            name: document.getElementById('name-input').value,
+            ingredients: document.getElementById('ingredients-input').value.split(',').map(ingredient => ingredient.trim()),
+            instructions: document.getElementById('instruction-input').value,
+            time: document.getElementById("time-input").value,
+        };
+
+        
+        console.log('Sending recipe data:', recipeData);
+
+        const response = await fetch('http://localhost:3000/recipes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(recipeData),
+        });
+
+     
+        const responseData = await response.json();
+        console.log('Response from server:', responseData);
+
+        if (!response.ok ||responseData.error) {
+            throw new Error(responseData.error || 'Failed to add recipe');
+        }
+
+        feedbackDiv.style.color = 'green';
+        feedbackDiv.textContent = 'Recipe added successfully!';
+        console.log('New Recipe:', responseData);
+        document.getElementById('add-recipe-form').reset();
+    } catch (error) {
+        console.error('Error:', error);
+        feedbackDiv.style.color = 'red';
+        feedbackDiv.textContent = 'Error: Unable to add the recipe. Please try again.';
+    }
+});
+
+    </script>
+</body>
+
+</html>

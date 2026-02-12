@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<head>
+    <style>
+        body {
+           
+            margin: 0;
+            padding: 0;
+            background-color: beige;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        header {
+            background-color:olive;
+            
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+           
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            color:goldenrod;
+        }
+        
+        header p {
+            margin: 5px 0 0;
+            font-size: 16px;
+            color: brown;
+        }
+        
+        
+        .navbar {
+            width: 100%;
+            background-color:burlywood;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 2px 5px black;
+        }
+        
+        .nav-links {
+            list-style: none;
+            display: flex;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .nav-links li {
+            margin: 0 15px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: orangered;
+            font-weight: bold;
+            padding: 10px 15px;
+            display: inline-block;
+    
+        }
+        
+     
+
+</style>
+</head>
+<body>
+    <header>
+        <h1>Welcome to Recipe App</h1>
+        <p>Find new recipes, share your own, and save your favorites!</p>
+        
+    </header>
+    <nav class="navbar">
+        <ul class="nav-links">
+     <li> <a href="add-recipe.html">Add Recipe</a></li>  
+       <li><a href="search.html">Search Recipe</a></li> 
+      <li><a href="favorites.html">Favorites</a></li>  
+    </ul>
+    </nav>
+   
+</body>
+
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      background-color: beige;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h2 {
+      color: brown;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #recipe-details {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .recipe-card {
+      background-color: wheat;
+      border: 1px solid white;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px black;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .recipe-card .header {
+      background-color: black;
+      color: white;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .recipe-card .body {
+      padding: 16px;
+      font-size: 16px;
+      color: black;
+      line-height: 1.5;
+    }
+
+    .recipe-card .body p {
+      margin-bottom: 10px;
+    }
+
+    .back-button {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 15px;
+      background-color: olive;
+      color: goldenrod;
+      font-weight: bold;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: 0.3s;
+    }
+
+    .back-button:hover {
+      background-color: darkgreen;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Recipe Details</h2>
+  <div id="recipe-details"></div>
+
+  <script>
+    const recipeId = localStorage.getItem('recipeId');
+
+    if(!recipeId){
+      alert('Recipe not found');
+      window.location.href = 'search.html';   
+    } else {
+      fetch(`http://localhost:3000/recipes/${recipeId}`)
+        .then(response => response.json())
+        .then(recipe => {
+             console.log("Recipe from server:", recipe);
+          displayRecipeDetails(recipe);
+        })
+        .catch(error => {
+          alert('Failed to fetch recipe details: ' + error.message);
+        });
+    }
+
+   function displayRecipeDetails(recipe) {
+  const detailsContainer = document.getElementById("recipe-details");
+  detailsContainer.innerHTML = `
+    <div class="recipe-card">
+      <div class="header">${recipe.name}</div>
+      <div class="body">
+        <p><strong>Ingredients:</strong> ${Array.isArray(recipe.ingredients) ? recipe.ingredients.join(", ") : recipe.ingredients}</p>
+        <p><strong>Steps:</strong> ${recipe.instructions}</p>
+        <p><strong>Cooking Time:</strong> ${recipe.time} minutes</p>
+        <a href="search.html" class="back-button">Back to Search</a>
+      </div>
+    </div>
+  `;
+}
+
+  </script>
+
+</body>
+</html>

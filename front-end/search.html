@@ -1,0 +1,144 @@
+
+<html>
+    <head>
+        <style>
+       
+body {
+ 
+  background-color:beige;
+  padding: 20px;
+}
+
+
+.search-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.search-wrapper label {
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: black;
+}
+
+.search-wrapper input[type="search"] {
+  padding: 8px;
+  font-size: 16px;
+  border: 1px solid white;
+  border-radius: 4px;
+  width: 100%;
+  max-width: 300px;
+}
+
+
+.recipe-cards {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+
+.card {
+  background-color:wheat;
+  border: 1px solid white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px black;
+}
+
+.card .header {
+  background-color: black;
+  color: white;
+  padding: 16px;
+  font-size: 18px;
+}
+
+.card .body {
+  padding: 16px;
+  font-size: 14px;
+  color: black;
+}
+
+
+
+</style>
+    </head>
+    <body>
+        <div class="search-wrapper">
+          <label for="search">Search recipes</label>
+          <input type="search" id="search" data-search>
+        </div>
+        <div class="recipe-cards" data-recipe-cards-container></div>
+        <template data-recipe-template>
+          <div class="card">
+            <div class="header" data-header></div>
+            <div class="body" data-body></div>
+              <label style="display:block; margin-top:10px;">
+      <input type="checkbox" class="favorite-checkbox" /> Add to Favorites
+    </label>
+          </div>
+        </template>
+       <script>
+const recipeCardTemplate = document.querySelector("[data-recipe-template]");
+const recipeCardContainer = document.querySelector("[data-recipe-cards-container]");
+const searchInput = document.querySelector("[data-search]");
+
+// Get favorites from localStorage or initialize empty array
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+searchInput.addEventListener("input", e => {
+  const value = e.target.value.trim().toLowerCase();
+  if (!value) return;
+
+  const query = `ingredients=${encodeURIComponent(value)}&name=${encodeURIComponent(value)}`;
+
+  fetch(`http://localhost:3000/recipes/search?${query}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.error) { alert("Error: " + data.error); return; }
+      recipeCardContainer.innerHTML = "";
+
+      data.forEach(recipe => {
+       
+        if (!recipe.id) recipe.id = recipe.name + recipe.cooking_time; 
+
+        const card = recipeCardTemplate.content.cloneNode(true).children[0];
+        const header = card.querySelector("[data-header]");
+        const body = card.querySelector("[data-body]");
+        const checkbox = card.querySelector(".favorite-checkbox");
+
+        header.textContent = recipe.name || "Unknown Recipe";
+        body.innerHTML = `
+          <strong>Ingredients:</strong> ${recipe.ingredients || "Not available"}<br>
+          <strong>Cooking Time:</strong> ${recipe.cooking_time || "Not available"}<br>
+          <strong>Instructions:</strong> ${recipe.instructions || "Not available"}<br>
+        
+        `;
+
+       
+        checkbox.checked = favorites.some(fav => fav.id === recipe.id);
+
+       
+        checkbox.addEventListener("change", e => {
+          if (e.target.checked) {
+            favorites.push(recipe);
+          } else {
+            favorites = favorites.filter(fav => fav.id !== recipe.id);
+          }
+          localStorage.setItem("favorites", JSON.stringify(favorites));
+        });
+
+        recipeCardContainer.append(card);
+      });
+    })
+    .catch(err => {
+      console.error("Error fetching search results:", err);
+      alert("Error fetching search results");
+    });
+});
+</script>
+
+    </body>
+</html>
